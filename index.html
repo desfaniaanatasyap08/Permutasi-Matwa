@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan Permutasi Jakarta</title>
+<meta name="claude:search" content="Game edukasi matematika Kelas XII materi Permutasi bertema petualangan di Jakarta. Pemain mengisi nama dan kelas, menjelajahi peta pos Monas, Kota Tua, Bundaran HI, TMII dan Ancol, membaca materi, mencoba simulasi, menjawab soal pilihan ganda, mengisi refleksi, dan masuk papan peringkat.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef4ff;--card:#fff;--tx:#1b2440;--mu:#5d6a8c;--pr:#e63946;--ac:#2a9d8f;--yl:#ffb703;--bl:#3a6ff7;--bd:#d6e0f5;--ok:#1f9d55;--no:#d62839;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1730;--card:#19234a;--tx:#eef2ff;--mu:#a3b0d6;--bd:#2e3b6e}}
+:root[data-theme="dark"]{--bg:#0f1730;--card:#19234a;--tx:#eef2ff;--mu:#a3b0d6;--bd:#2e3b6e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,var(--bg),var(--bg));color:var(--tx);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+#app{max-width:860px;margin:0 auto;padding:16px}
+h1,h2,h3{line-height:1.2;margin:.3em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 14px rgba(40,60,130,.08)}
+.hero{background:linear-gradient(135deg,#e63946,#ff8c42 55%,#ffb703);color:#fff;border-radius:22px;padding:22px;text-align:center}
+.hero h1{font-size:clamp(1.6rem,6vw,2.4rem)}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--bl);color:#fff}
+button.sec{background:transparent;color:var(--tx);border:2px solid var(--bd)}
+button.go{background:var(--pr)}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);margin:4px 0 10px}
+label{font-weight:600;font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;margin-bottom:6px}
+.pill{background:var(--yl);color:#1b2440;border-radius:99px;padding:3px 12px;font-weight:800;font-size:.9rem}
+.err{color:var(--no);font-weight:600;min-height:1.4em}
+.map{position:relative;height:340px;border-radius:20px;overflow:hidden;background:linear-gradient(#bfe3ff,#e3f4ff 55%,#cfeccf 55%);border:1px solid var(--bd)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;padding:0;font-size:1.9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.node small{font-size:.6rem;font-weight:800;line-height:1}
+.node.done{background:var(--ok)}.node.act{background:var(--pr);animation:pu 1.4s infinite}.node.lock{background:#8a93ad}
+@keyframes pu{50%{transform:translate(-50%,-50%) scale(1.1)}}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{flex:1;background:var(--bd);color:var(--tx)}.tabs button.on{background:var(--bl);color:#fff}
+.fm{background:var(--bg);border-left:5px solid var(--ac);padding:10px 14px;border-radius:10px;font-family:Georgia,serif;font-size:1.1rem;margin:10px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);margin:8px 0}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--no);color:#fff;border-color:var(--no)}
+.fb{padding:12px;border-radius:12px;margin-top:10px;background:var(--bg);border:2px solid var(--bd)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow-y:auto;padding:6px;background:var(--bg);border-radius:12px}
+.chips span{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:2px 8px;font-size:1.1rem}
+.big{font-size:2rem;font-weight:800;color:var(--pr)}
+.sc{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--bd)}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var LS="permutasiJakarta_v1",app=document.getElementById("app");
+var S={name:"",kls:"",unl:1,res:{},score:0},tab=0,cur=0,sim={n:4,r:4,sik:false};
+var ITEMS=["🏛️","🏰","🚏","🎡","🐘"],NAMES=["Monas","Kota Tua","Bundaran HI","TMII","Ragunan"];
+function fact(n){return n<=1?1:n*fact(n-1)}
+function P(n,r){return fact(n)/fact(n-r)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return window._lb||[]}}
+function save(a){window._lb=a;try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}}
+function art(i){var a=['<rect x="95" y="40" width="10" height="90" fill="#cfd6e6"/><circle cx="100" cy="30" r="12" fill="#ffb703"/><rect x="70" y="130" width="60" height="12" fill="#8a93ad"/>',
+'<rect x="50" y="70" width="100" height="70" fill="#e9c46a"/><rect x="85" y="40" width="30" height="30" fill="#f4a261"/><polygon points="85,40 100,25 115,40" fill="#e63946"/><rect x="92" y="105" width="16" height="35" fill="#6b4226"/>',
+'<ellipse cx="100" cy="125" rx="60" ry="14" fill="#7ac7ff"/><path d="M100 120V60M100 80Q75 60 70 90M100 80Q125 60 130 90" stroke="#3a6ff7" stroke-width="5" fill="none"/>',
+'<polygon points="40,90 100,40 160,90" fill="#e63946"/><rect x="55" y="90" width="90" height="50" fill="#ffd9a0"/><rect x="92" y="105" width="16" height="35" fill="#6b4226"/>',
+'<circle cx="100" cy="80" r="45" fill="none" stroke="#3a6ff7" stroke-width="5"/><circle cx="100" cy="80" r="5" fill="#3a6ff7"/><path d="M0 135Q25 120 50 135T100 135T150 135T200 135" stroke="#2a9d8f" stroke-width="6" fill="none"/>'][i];
+return '<svg viewBox="0 0 200 150" style="width:100%;max-width:260px;display:block;margin:auto"><rect width="200" height="150" rx="14" fill="#cfe8ff"/>'+a+'</svg>'}
+var L=[
+{t:"Monas",ic:"🏛️",x:12,y:75,h:"<h3>Faktorial &amp; permutasi n unsur berbeda</h3><p><b>Permutasi</b> adalah banyak cara menyusun unsur dengan memperhatikan urutan. Untuk n unsur berbeda disusun semuanya:</p><div class='fm'>n! = n × (n−1) × … × 2 × 1 &nbsp; (0! = 1)</div><p>Contoh: 3 wisatawan berfoto berjajar di depan Monas ada 3! = 3×2×1 = <b>6</b> susunan.</p>",
+ q:{p:"Lima wisatawan berfoto berjajar di depan Monas. Banyak susunan berbeda yang mungkin adalah …",o:[24,60,100,120,720],a:3,s:"Semua 5 orang disusun, jadi permutasi 5 unsur berbeda.\n5! = 5×4×3×2×1 = 120."}},
+{t:"Kota Tua",ic:"🏰",x:32,y:30,h:"<h3>Permutasi r dari n unsur</h3><p>Memilih dan menyusun r unsur dari n unsur berbeda:</p><div class='fm'>P(n,r) = n! / (n−r)!</div><p>Contoh: dari 5 museum di Kota Tua, dipilih 2 untuk dikunjungi berurutan: P(5,2) = 5!/3! = 5×4 = <b>20</b> rute.</p>",
+ q:{p:"Dari 7 objek wisata di Jakarta, Rina memilih 3 objek untuk dikunjungi secara berurutan. Banyak rute berbeda adalah …",o:[35,120,210,343,840],a:2,s:"Urutan diperhatikan, maka P(7,3).\nP(7,3) = 7!/(7−3)! = 7!/4! = 7×6×5 = 210."}},
+{t:"Bundaran HI",ic:"🚏",x:52,y:72,h:"<h3>Permutasi dengan unsur sama</h3><p>Dari n unsur dengan k₁ unsur sama jenis pertama, k₂ unsur sama jenis kedua, dst.:</p><div class='fm'>P = n! / (k₁! × k₂! × …)</div><p>Contoh: kode antrean “AABC” ada 4!/2! = <b>12</b> susunan.</p>",
+ q:{p:"Banyak susunan huruf berbeda dari kata “JAKARTA” adalah …",o:[5040,1680,840,420,210],a:2,s:"JAKARTA punya 7 huruf, dengan huruf A muncul 3 kali.\nP = 7!/3! = 5040/6 = 840."}},
+{t:"TMII",ic:"🎡",x:72,y:30,h:"<h3>Permutasi siklis</h3><p>Menyusun n unsur berbeda melingkar (misalnya duduk mengelilingi meja bundar):</p><div class='fm'>P<sub>siklis</sub> = (n−1)!</div><p>Contoh: 4 orang duduk melingkar di anjungan TMII ada 3! = <b>6</b> cara.</p>",
+ q:{p:"Tujuh siswa duduk melingkar mengelilingi meja bundar di TMII. Banyak susunan duduk yang berbeda adalah …",o:[5040,720,360,120,840],a:1,s:"Susunan melingkar dari 7 unsur berbeda.\n(7−1)! = 6! = 720."}},
+{t:"Ancol",ic:"🌊",x:88,y:72,h:"<h3>Tantangan gabungan</h3><p>Pilih dulu, lalu susun. Jika r orang dipilih dari n orang untuk duduk melingkar:</p><div class='fm'>C(n,r) × (r−1)!</div><p>Ingat: C(n,r) = n!/(r!(n−r)!) tidak memperhatikan urutan.</p>",
+ q:{p:"Dari 6 siswa, dipilih 4 orang untuk duduk melingkar di sebuah perahu wisata Ancol. Banyak susunan berbeda adalah …",o:[360,180,120,60,90],a:4,s:"Pilih 4 dari 6: C(6,4) = 15.\nSusun melingkar 4 orang: (4−1)! = 6.\nTotal = 15 × 6 = 90."}}];
+function show(h){app.innerHTML=h;window.scrollTo(0,0)}
+function head(){return '<div class="bar"><span>👤 '+esc(S.name)+' ('+esc(S.kls)+')</span><span class="pill">⭐ '+S.score+' poin</span></div>'}
+function home(){show('<div class="hero"><div style="font-size:2.6rem">🚌🏙️🎡</div><h1>Petualangan Permutasi Jakarta</h1><p>Matematika Wajib Kelas XII — jelajahi 5 pos ikonik Jakarta sambil menaklukkan permutasi!</p></div><div class="card"><h2>Biodata Pemain</h2><label>Nama</label><input id="nm" maxlength="30" placeholder="Contoh: Budi Santoso"><label>Kelas</label><input id="kl" maxlength="20" placeholder="Contoh: XII MIPA 1"><div class="err" id="er"></div><div class="row"><button class="go" onclick="start()">🚀 Mulai Petualangan</button><button class="sec" onclick="board(0)">🏆 Papan Peringkat</button></div></div>')}
+function start(){var n=document.getElementById("nm").value.trim(),k=document.getElementById("kl").value.trim();
+if(!n||!k){document.getElementById("er").textContent="Nama dan kelas wajib diisi dulu ya!";return}
+S={name:n,kls:k,unl:1,res:{},score:0};goals()}
+function goals(){show(head()+'<div class="card"><h2>🎯 Tujuan Pembelajaran</h2><ul><li>Memahami konsep permutasi dan faktorial.</li><li>Membedakan permutasi unsur berbeda, permutasi unsur sama, dan permutasi siklis.</li><li>Menyelesaikan masalah kontekstual dengan permutasi.</li></ul><p>Selesaikan 5 pos: materi, simulasi, lalu soal pilihan ganda. Setiap jawaban benar bernilai <b>20 poin</b>.</p><button class="go" onclick="mapv()">🗺️ Lihat Peta Jakarta</button></div>')}
+function mapv(){var d=Object.keys(S.res).length,h=head()+'<div class="card"><h2>🗺️ Peta Petualangan</h2><p>Pos selesai: '+d+'/5. 🟢 selesai · 🔴 aktif · ⚪ terkunci</p><div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="12,75 32,30 52,72 72,30 88,72" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/></svg>';
+L.forEach(function(l,i){var st=S.res[i]?"done":(i<S.unl?"act":"lock");
+h+='<button class="node '+st+'" style="left:'+l.x+'%;top:'+l.y+'%" '+(st=="lock"?"disabled":"onclick=\"openL("+i+")\"")+'>'+(st=="lock"?"🔒":l.ic)+'<small>'+l.t+'</small></button>'});
+h+='</div><div class="row" style="margin-top:12px"><button class="go" '+(d<5?"disabled":"")+' onclick="refl()">📝 Refleksi Akhir</button><button class="sec" onclick="board(0)">🏆 Peringkat</button></div></div>';show(h)}
+function openL(i){cur=i;tab=0;lvl()}
+function lvl(){var l=L[cur],h=head()+'<div class="card"><h2>'+l.ic+' Pos '+(cur+1)+': '+l.t+'</h2><div class="tabs">';
+["📖 Materi","🧪 Simulasi","✏️ Latihan"].forEach(function(t,i){h+='<button class="'+(tab==i?"on":"")+'" onclick="tab='+i+';lvl()">'+t+'</button>'});h+='</div>';
+if(tab==0)h+=art(cur)+l.h;
+else if(tab==1)h+=simUI();
+else h+=quiz();
+h+='<p><button class="sec" onclick="mapv()">← Kembali ke peta</button></p></div>';show(h);if(tab==1)simRun()}
+function simUI(){return '<p>Pilih jumlah tempat wisata (n), jumlah yang disusun (r), lalu lihat semua susunannya.</p><label>Jumlah objek n: <b id="nv"></b></label><input type="range" id="sn" min="3" max="5" value="'+sim.n+'" oninput="sim.n=+this.value;if(sim.r>sim.n)sim.r=sim.n;simRun()"><label>Disusun r: <b id="rv"></b></label><input type="range" id="sr" min="1" max="'+sim.n+'" value="'+sim.r+'" oninput="sim.r=+this.value;simRun()"><label style="display:block;margin-bottom:8px"><input type="checkbox" id="sk" style="width:auto" '+(sim.sik?"checked":"")+' onchange="sim.sik=this.checked;simRun()"> Susunan melingkar (siklis)</label><div id="so"></div>'}
+function gen(a,r){if(!r)return[[]];var o=[];a.forEach(function(x,i){gen(a.filter(function(_,j){return j!=i}),r-1).forEach(function(p){o.push([x].concat(p))})});return o}
+function simRun(){var n=sim.n,r=sim.sik?n:sim.r,it=ITEMS.slice(0,n),ps,f,v;
+document.getElementById("nv").textContent=n;document.getElementById("rv").textContent=sim.sik?n+" (semua)":r;
+var sr=document.getElementById("sr");sr.max=n;sr.value=sim.r;sr.disabled=sim.sik;
+if(sim.sik){ps=gen(it.slice(1),n-1).map(function(p){return[it[0]].concat(p)});f="(n−1)! = ("+n+"−1)! = "+(n-1)+"!";v=fact(n-1)}
+else{ps=gen(it,r);f="P("+n+","+r+") = "+n+"!/"+(n-r)+"! "+(r==n?"= "+n+"!":"");v=P(n,r)}
+document.getElementById("so").innerHTML='<div>'+it.map(function(e,i){return e+" "+NAMES[i]}).join(" · ")+'</div><div class="fm">'+f+' = <span class="big">'+v+'</span></div>'+(sim.sik?'<p>Objek pertama ('+it[0]+') dikunci sebagai patokan putaran.</p>':'')+'<div class="chips">'+ps.map(function(p){return"<span>"+p.join("")+"</span>"}).join("")+'</div>'}
+function quiz(){var q=L[cur].q,r=S.res[cur],h='<p><b>'+q.p+'</b></p>';
+q.o.forEach(function(o,i){var c="";if(r){c=i==q.a?" ok":(i==r.pick?" no":"")}
+h+='<button class="opt'+c+'" '+(r?"disabled":"")+' onclick="ans('+i+')">'+"ABCDE"[i]+'. '+o+'</button>'});
+if(r){h+=fb(q,r)}return h}
+function fb(q,r){var ok=r.pick==q.a;return '<div class="fb"><b>'+(ok?"✅ Benar! +20 poin":"❌ Belum tepat. Jawaban benar: "+"ABCDE"[q.a]+". "+q.o[q.a])+'</b><p style="white-space:pre-line"><b>Pembahasan:</b>\n'+q.s+'</p>'+(cur==4?'<button class="go" onclick="refl()">📝 Lanjut ke Refleksi</button>':'<button class="go" onclick="mapv()">🗺️ Lanjut ke Peta</button>')+'</div>'}
+function ans(i){var q=L[cur].q;S.res[cur]={pick:i};if(i==q.a)S.score+=20;S.unl=Math.max(S.unl,cur+2);lvl()}
+function refl(){var o=function(id,a){return '<select id="'+id+'">'+a.map(function(x){return"<option>"+x+"</option>"}).join("")+'</select>'},m=["Permutasi unsur berbeda","Permutasi unsur sama","Permutasi siklis","Soal gabungan"];
+show(head()+'<div class="card"><h2>📝 Refleksi Pembelajaran</h2><p>Skor akhir: <b>'+S.score+'/100</b></p><label>Bagian paling mudah dipahami</label>'+o("r1",m)+'<label>Bagian paling sulit dipahami</label>'+o("r2",m)+'<label>Strategi saya menyelesaikan soal permutasi</label>'+o("r3",["Menentukan dulu apakah urutan penting","Menulis rumus sebelum menghitung","Mencoba contoh kecil dahulu","Membuat gambar atau diagram"])+'<label>Manfaat belajar permutasi menurut saya</label><textarea id="r4" rows="3" placeholder="Tulis singkat…"></textarea><button class="go" onclick="fin()">✅ Selesai &amp; Simpan</button></div>')}
+function fin(){var g=function(i){return document.getElementById(i).value.trim()},b=load(),ok=Object.keys(S.res).filter(function(k){return S.res[k].pick==L[k].q.a}).length;
+var R={a:g("r1"),b:g("r2"),c:g("r3"),d:g("r4")};
+b.push({n:S.name,k:S.kls,s:S.score,ok:ok,st:"Selesai",t:new Date().toLocaleDateString("id-ID")});b.sort(function(x,y){return y.s-x.s});save(b.slice(0,50));
+var lv=S.score>=80?"Luar biasa! 🏅":S.score>=60?"Bagus, terus berlatih! 👍":"Ayo ulangi dan perdalam materi! 💪";
+show(head()+'<div class="card"><h2>🎉 Rangkuman Hasil Belajar</h2><p class="big">'+S.score+'/100</p><p>'+lv+' Kamu menjawab benar '+ok+' dari 5 soal.</p><ul><li>Paling mudah: <b>'+esc(R.a)+'</b></li><li>Paling sulit: <b>'+esc(R.b)+'</b> — pelajari ulang bagian ini.</li><li>Strategi: <b>'+esc(R.c)+'</b></li><li>Manfaat menurut saya: '+esc(R.d||"–")+'</li></ul><div class="row"><button class="go" onclick="board(1)">🏆 Lihat Peringkat</button><button class="sec" onclick="home()">🏠 Main Lagi</button></div></div>')}
+var rs=0;
+function board(f){var b=load(),h='<div class="card"><h2>🏆 Papan Peringkat</h2>';
+if(!b.length)h+='<p>Belum ada data. Jadilah yang pertama!</p>';
+else{h+='<div class="sc"><table><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Skor</th><th>Status</th></tr>';
+b.slice(0,10).forEach(function(e,i){h+='<tr><td>'+(i<3?["🥇","🥈","🥉"][i]:i+1)+'</td><td>'+esc(e.n)+'</td><td>'+esc(e.k)+'</td><td><b>'+e.s+'</b></td><td>'+esc(e.st)+' ('+e.ok+'/5)</td></tr>'});h+='</table></div>'}
+h+='<div class="row" style="margin-top:12px"><button onclick="home()">🏠 Beranda</button><button class="sec" onclick="rst()" id="rb">🗑️ Reset Data</button></div></div>';show(h)}
+function rst(){var b=document.getElementById("rb");if(!rs){rs=1;b.textContent="Yakin? Klik lagi untuk menghapus";return}rs=0;save([]);board(0)}
+home();
+</script>
+</body>
+</html>
